@@ -86,7 +86,7 @@ Anyone can clone and run this repository from scratch on **Windows, macOS, or Li
 
 ### 2. Clone the Repository
 ```bash
-git clone https://github.com/your-username/whiteout-survival-encyclopedia.git
+git clone https://github.com/TheClairvoyantBeing/whiteout-survival-encyclopedia.git
 cd whiteout-survival-encyclopedia
 ```
 
