@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Whiteout Survival — Interactive Power BI Resource Dashboard</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- Styles -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="dashboard-container">
+  
+  <!-- =========================================================================
+       1. Top Power BI Navigation Bar
+       ========================================================================= -->
+  <header class="pbi-header">
+    <div class="header-top-row">
+      <div class="brand-section">
+        <div class="brand-icon">❄️</div>
+        <div>
+          <h1 class="brand-title">WHITEOUT SURVIVAL</h1>
+          <div class="brand-subtitle">Executive Resource Intelligence & Target Planner</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="btn-action btn-cart" id="btn-open-cart">
+          <span>🎯 Target Goal Cart</span>
+          <span class="cart-badge" id="cart-count-badge">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Power BI View Tabs -->
+    <nav class="pbi-nav-tabs">
+      <button class="nav-tab active" data-tab="overview">
+        <span>📊</span> Executive Overview
+      </button>
+      <button class="nav-tab" data-tab="research">
+        <span>🔬</span> Research & Tech Studio
+      </button>
+      <button class="nav-tab" data-tab="buildings">
+        <span>🏰</span> Buildings Planner
+      </button>
+      <button class="nav-tab" data-tab="gears">
+        <span>⚔️</span> Gears & Charms
+      </button>
+      <button class="nav-tab" data-tab="pets">
+        <span>🐾</span> Pets Sanctuary
+      </button>
+      <button class="nav-tab" data-tab="heroes-events">
+        <span>👑</span> Heroes & Events Codex
+      </button>
+    </nav>
+  </header>
+
+  <!-- =========================================================================
+       2. Power BI Slicers & Filters Ribbon
+       ========================================================================= -->
+  <section class="slicers-bar">
+    <div class="slicers-left">
+      <div class="slicer-label">
+        <span>🔬</span> Tree Slicer:
+      </div>
+      <div class="slicer-pills" id="tree-slicers">
+        <!-- Injected via JavaScript -->
+      </div>
+      
+      <div class="slicer-label" style="margin-left: 0.5rem;">
+        <span>🎯</span> Tier:
+      </div>
+      <div class="slicer-pills" id="tier-slicers">
+        <!-- Injected via JavaScript -->
+      </div>
+    </div>
+
+    <div class="slicers-right">
+      <div class="search-wrapper">
+        <span class="search-icon">🔍</span>
+        <input type="text" class="search-input" id="global-search" placeholder="Search cards, buildings, heroes...">
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       3. Main Workspace Area
+       ========================================================================= -->
+  <main class="workspace-content">
+    
+    <!-- Executive KPI Tiles (Always active at top) -->
+    <section class="kpi-grid">
+      <div class="kpi-card kpi-meat">
+        <div class="kpi-header">
+          <span class="kpi-title">Meat Required</span>
+          <span class="kpi-icon">🥩</span>
+        </div>
+        <div class="kpi-value" id="kpi-meat">0</div>
+        <div class="kpi-subtext">Selected Active Scope</div>
+      </div>
+
+      <div class="kpi-card kpi-wood">
+        <div class="kpi-header">
+          <span class="kpi-title">Wood Required</span>
+          <span class="kpi-icon">🪵</span>
+        </div>
+        <div class="kpi-value" id="kpi-wood">0</div>
+        <div class="kpi-subtext">Selected Active Scope</div>
+      </div>
+
+      <div class="kpi-card kpi-coal">
+        <div class="kpi-header">
+          <span class="kpi-title">Coal Required</span>
+          <span class="kpi-icon">🪨</span>
+        </div>
+        <div class="kpi-value" id="kpi-coal">0</div>
+        <div class="kpi-subtext">Selected Active Scope</div>
+      </div>
+
+      <div class="kpi-card kpi-iron">
+        <div class="kpi-header">
+          <span class="kpi-title">Iron Required</span>
+          <span class="kpi-icon">⛏️</span>
+        </div>
+        <div class="kpi-value" id="kpi-iron">0</div>
+        <div class="kpi-subtext">Selected Active Scope</div>
+      </div>
+
+      <div class="kpi-card kpi-steel">
+        <div class="kpi-header">
+          <span class="kpi-title">Steel Required</span>
+          <span class="kpi-icon">⚙️</span>
+        </div>
+        <div class="kpi-value" id="kpi-steel">0</div>
+        <div class="kpi-subtext">Selected Active Scope</div>
+      </div>
+
+      <div class="kpi-card kpi-fc">
+        <div class="kpi-header">
+          <span class="kpi-title">Fire Crystals</span>
+          <span class="kpi-icon">🔥</span>
+        </div>
+        <div class="kpi-value" id="kpi-fc">0</div>
+        <div class="kpi-subtext">T11 & Building Upgrades</div>
+      </div>
+
+      <div class="kpi-card kpi-rfc">
+        <div class="kpi-header">
+          <span class="kpi-title">Refined Fire Crystal</span>
+          <span class="kpi-icon">☀️</span>
+        </div>
+        <div class="kpi-value" id="kpi-rfc">0</div>
+        <div class="kpi-subtext">T12 & High Tier Scope</div>
+      </div>
+
+      <div class="kpi-card kpi-shards">
+        <div class="kpi-header">
+          <span class="kpi-title">Refined Shards</span>
+          <span class="kpi-icon">💎</span>
+        </div>
+        <div class="kpi-value" id="kpi-shards">0</div>
+        <div class="kpi-subtext">T12 Troops Scope</div>
+      </div>
+    </section>
+
+    <!-- Visual Analytics Charts -->
+    <section class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-header">
+          <h3 class="chart-title"><span>🍩</span> Resource Cost Distribution</h3>
+          <span style="font-size:0.75rem; color:var(--text-muted);">Real-time Active Filter Proportions</span>
+        </div>
+        <div class="chart-container">
+          <canvas id="resourceDonutChart"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-header">
+          <h3 class="chart-title"><span>📊</span> Technology Trees & Cards Volume</h3>
+          <span style="font-size:0.75rem; color:var(--text-muted);">287 Research Cards Across 9 Disciplines</span>
+        </div>
+        <div class="chart-container">
+          <canvas id="treeBarChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         VIEW PANE 1: Executive Overview
+         ======================================================================= -->
+    <section class="tab-pane active" id="pane-overview">
+      <div class="table-card">
+        <div class="chart-header">
+          <h3 class="chart-title"><span>🌟</span> Quick Start & Guide</h3>
+        </div>
+        <p style="font-size:0.9rem; color:var(--text-muted); line-height: 1.6; margin-bottom: 1rem;">
+          Welcome to the <strong>Whiteout Survival Power BI Interactive Resource Dashboard</strong>! 
+          This tool lets you interactively calculate exact material requirements, plan upgrades from any starting level to your target goal, and analyze resource costs across all 9 Research Technology Trees, 25+ Buildings, Chief & Hero Gear, and Pets.
+        </p>
+        
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem;">
+          <div style="background: rgba(30, 41, 59, 0.5); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+            <h4 style="color:var(--color-primary); margin-bottom: 0.5rem;">1. Filter with Top Slicers</h4>
+            <p style="font-size:0.8rem; color:var(--text-muted);">Click on any Technology Tree pill (e.g. <em>Battle</em>, <em>Growth</em>, <em>T11</em>, <em>T12</em>) or Tier to immediately filter the view and recalculate KPI tiles.</p>
+          </div>
+          <div style="background: rgba(30, 41, 59, 0.5); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+            <h4 style="color:var(--color-gold); margin-bottom: 0.5rem;">2. Slide Target Levels</h4>
+            <p style="font-size:0.8rem; color:var(--text-muted);">Each card and building has an interactive range slider. Drag the slider to see exact incremental upgrade costs calculated live.</p>
+          </div>
+          <div style="background: rgba(30, 41, 59, 0.5); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+            <h4 style="color:var(--color-emerald); margin-bottom: 0.5rem;">3. Build Custom Target Cart</h4>
+            <p style="font-size:0.8rem; color:var(--text-muted);">Click <strong>+ Add to Plan</strong> on any upgrade to aggregate your multi-system goals and export your shopping list to CSV.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         VIEW PANE 2: Research & Tech Studio
+         ======================================================================= -->
+    <section class="tab-pane" id="pane-research">
+      <div class="matrix-toolbar">
+        <div class="matrix-stats">
+          <span id="matrix-card-count">287 Cards Displayed</span>
+        </div>
+        <div class="matrix-batch-actions">
+          <button class="btn-pill-action" id="btn-select-all">✓ Select All in View</button>
+          <button class="btn-pill-action" id="btn-clear-all">✕ Clear Selection</button>
+        </div>
+      </div>
+
+      <div class="cards-grid" id="research-cards-grid">
+        <!-- Injected via JavaScript -->
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         VIEW PANE 3: Buildings Planner
+         ======================================================================= -->
+    <section class="tab-pane" id="pane-buildings">
+      <div class="buildings-grid" id="buildings-grid">
+        <!-- Injected via JavaScript -->
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         VIEW PANE 4: Gears & Charms Laboratory
+         ======================================================================= -->
+    <section class="tab-pane" id="pane-gears">
+      <div class="table-card">
+        <div class="chart-header">
+          <h3 class="chart-title"><span>⚔️</span> 1. Chief Gear Tier Upgrades (Sample Tiers)</h3>
+        </div>
+        <table class="pbi-table">
+          <thead>
+            <tr>
+              <th>Tier</th>
+              <th>Stars</th>
+              <th>Stage</th>
+              <th>Hardened Alloy</th>
+              <th>Polishing Cloth</th>
+              <th>Design Plans</th>
+              <th>Troop Capacity</th>
+              <th>Stats</th>
+              <th>Power</th>
+            </tr>
+          </thead>
+          <tbody id="chief-gear-table-body">
+            <!-- Injected via JavaScript -->
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-card">
+        <div class="chart-header">
+          <h3 class="chart-title"><span>🔮</span> 2. Chief Charms Upgrades</h3>
+        </div>
+        <table class="pbi-table">
+          <thead>
+            <tr>
+              <th>Level</th>
+              <th>Stage</th>
+              <th>Charm Guides</th>
+              <th>Charm Designs</th>
+              <th>Stats Boost</th>
+              <th>Power</th>
+            </tr>
+          </thead>
+          <tbody id="chief-charms-table-body">
+            <!-- Injected via JavaScript -->
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-card">
+        <div class="chart-header">
+          <h3 class="chart-title"><span>🛡️</span> 3. Hero Gear Mastery (Essence Stones)</h3>
+        </div>
+        <table class="pbi-table">
+          <thead>
+            <tr>
+              <th>Mastery Level</th>
+              <th>Stage</th>
+              <th>Essence Stones</th>
+              <th>Stats Boost</th>
+            </tr>
+          </thead>
+          <tbody id="hero-mastery-table-body">
+            <!-- Injected via JavaScript -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         VIEW PANE 5: Pets Sanctuary
+         ======================================================================= -->
+    <section class="tab-pane" id="pane-pets">
+      <div class="buildings-grid" id="pets-grid">
+        <!-- Injected via JavaScript -->
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         VIEW PANE 6: Heroes & Events Codex
+         ======================================================================= -->
+    <section class="tab-pane" id="pane-heroes-events">
+      <div class="table-card">
+        <div class="chart-header">
+          <h3 class="chart-title"><span>👑</span> Heroes Codex (74 Heroes)</h3>
+        </div>
+        <div class="heroes-grid" id="heroes-grid">
+          <!-- Injected via JavaScript -->
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="chart-header">
+          <h3 class="chart-title"><span>🎉</span> Game Events & Milestones Directory (65 Events)</h3>
+        </div>
+        <table class="pbi-table">
+          <thead>
+            <tr>
+              <th>Event Name</th>
+              <th>Category</th>
+              <th>Guide Link</th>
+            </tr>
+          </thead>
+          <tbody id="events-table-body">
+            <!-- Injected via JavaScript -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================================
+       4. Custom Target Plan / Shopping Cart Drawer
+       ========================================================================= -->
+  <div class="cart-drawer-overlay" id="cart-drawer-overlay"></div>
+  <aside class="cart-drawer" id="cart-drawer">
+    <div class="drawer-header">
+      <h3 class="drawer-title"><span>🎯</span> Custom Target Goal Plan</h3>
+      <button class="btn-close-drawer" id="btn-close-cart">✕</button>
+    </div>
+
+    <div class="drawer-body" id="cart-items-list">
+      <!-- Injected via JavaScript -->
+    </div>
+
+    <div class="drawer-footer">
+      <h4 style="font-size:0.82rem; text-transform:uppercase; color:var(--text-muted); margin-bottom:0.5rem;">Grand Shopping List Requirements:</h4>
+      <div class="cart-grand-totals" id="cart-grand-totals">
+        <!-- Injected via JavaScript -->
+      </div>
+
+      <div class="drawer-btn-group">
+        <button class="btn-primary-action" id="btn-export-plan-csv">
+          <span>📥</span> Export Plan to CSV
+        </button>
+        <button class="btn-secondary-action" id="btn-clear-plan">
+          Clear
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- =========================================================================
+       5. Card Detail Level Matrix Modal
+       ========================================================================= -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modal-card-title" style="color:var(--text-main); font-size:1.15rem;">Card Details</h3>
+        <button class="btn-close-drawer" id="btn-close-modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <table class="pbi-table">
+          <thead id="modal-card-table-head">
+            <!-- Injected via JS -->
+          </thead>
+          <tbody id="modal-card-table-body">
+            <!-- Injected via JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Data & Application Logic -->
+<script src="data.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>
