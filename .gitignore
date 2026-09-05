@@ -24,3 +24,14 @@ ehthumbs.db
 
 # Optional temporary logs
 *.log
+
+# Standard repository hygiene
+node_modules/
+dist/
+build/
+out/
+target/
+coverage/
+htmlcov/
+.env.*
+reviews.md
