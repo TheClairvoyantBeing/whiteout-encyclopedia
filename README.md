@@ -218,3 +218,9 @@ Contributions, issues, and feature requests are welcome!
 ## 📜 License
 
 Distributed under the MIT License. See [LICENSE](LICENSE) for more information.
+
+---
+
+## Data Attribution & Rate Limiting
+
+Game data is sourced from the community-maintained [Whiteout Survival Wiki](https://www.whiteoutsurvival.wiki/) for educational and analytics purposes. Local MD5 response caching (`data/cache/`) minimizes repeat network traffic; respect source site terms and rate limits when refreshing data.
