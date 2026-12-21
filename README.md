@@ -46,7 +46,7 @@ A modular, production-ready data scraping engine, Excel workbook builder, and in
 ## 📁 Repository Architecture
 
 ```text
-Whiteout_Survival/
+whiteout-encyclopedia/
 ├── main.py                     # Master CLI Automation Pipeline Runner
 ├── run.bat                     # 1-Click Windows Batch Launcher Menu
 ├── requirements.txt            # Python Dependencies (openpyxl, requests, bs4)
@@ -86,8 +86,8 @@ Anyone can clone and run this repository from scratch on **Windows, macOS, or Li
 
 ### 2. Clone the Repository
 ```bash
-git clone https://github.com/TheClairvoyantBeing/whiteout-survival-encyclopedia.git
-cd whiteout-survival-encyclopedia
+git clone https://github.com/TheClairvoyantBeing/whiteout-encyclopedia.git
+cd whiteout-encyclopedia
 ```
 
 ### 3. Create & Activate a Virtual Environment (Recommended)

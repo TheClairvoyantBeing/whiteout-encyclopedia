@@ -20,10 +20,13 @@ import os
 import re
 import sys
 import hashlib
+import logging
 import requests
 from bs4 import BeautifulSoup
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from .config import HEADERS, WIKI_BASE_URL, SECTION_URLS, ICON_MAP
+
+logger = logging.getLogger(__name__)
 
 # Local cache directory path
 CACHE_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'data', 'cache')
@@ -52,8 +55,8 @@ def fetch_url(url: str, use_cache: bool = True) -> tuple[str, str]:
         try:
             with open(cache_file, 'r', encoding='utf-8') as f:
                 return url, f.read()
-        except Exception:
-            pass
+        except OSError as exc:
+            logger.warning("Failed to read cache file %s for %s: %s", cache_file, url, exc)
 
     # 2. Otherwise, fetch live via HTTP request
     try:
