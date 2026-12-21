@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="460" viewBox="0 0 960 460" role="img" aria-labelledby="title desc">
+  <title id="title">Whiteout Survival Encyclopedia Analytics Preview</title>
+  <desc>Overview of tracked Whiteout Survival dataset counts exported by the ETL pipeline to 17 Excel worksheets and the offline Chart.js dashboard.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1220"/>
+      <stop offset="100%" stop-color="#111d35"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#818cf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="460" rx="18" fill="url(#bg)"/>
+  <rect x="24" y="24" width="912" height="412" rx="14" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="52" y="66" fill="#38bdf8" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="1.4">WHITEOUT SURVIVAL · ETL &amp; ANALYTICS PIPELINE</text>
+  <text x="52" y="96" fill="#f1f5f9" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="700">17-Sheet Excel Workbook &amp; Offline Dashboard</text>
+  <rect x="742" y="54" width="166" height="34" rx="17" fill="#0f2942" stroke="#38bdf8" stroke-width="1"/>
+  <text x="825" y="76" text-anchor="middle" fill="#bae6fd" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600">data/game_data.json</text>
+
+  <!-- KPI Row -->
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <rect x="52" y="124" width="204" height="86" rx="12" fill="#0f1a2e" stroke="#1e3a5f"/>
+    <text x="72" y="150" fill="#94a3b8" font-size="12" font-weight="600">RESEARCH CARDS</text>
+    <text x="72" y="188" fill="#38bdf8" font-size="34" font-weight="700">287</text>
+    <text x="150" y="186" fill="#64748b" font-size="12">across 9 trees</text>
+
+    <rect x="270" y="124" width="204" height="86" rx="12" fill="#0f1a2e" stroke="#1e3a5f"/>
+    <text x="290" y="150" fill="#94a3b8" font-size="12" font-weight="600">ITEMS CATALOG</text>
+    <text x="290" y="188" fill="#a78bfa" font-size="34" font-weight="700">459</text>
+    <text x="368" y="186" fill="#64748b" font-size="12">categorized</text>
+
+    <rect x="488" y="124" width="204" height="86" rx="12" fill="#0f1a2e" stroke="#1e3a5f"/>
+    <text x="508" y="150" fill="#94a3b8" font-size="12" font-weight="600">EXCEL SHEETS</text>
+    <text x="508" y="188" fill="#34d399" font-size="34" font-weight="700">17</text>
+    <text x="562" y="186" fill="#64748b" font-size="12">14-point audit</text>
+
+    <rect x="706" y="124" width="202" height="86" rx="12" fill="#0f1a2e" stroke="#1e3a5f"/>
+    <text x="726" y="150" fill="#94a3b8" font-size="12" font-weight="600">HEROES &amp; EVENTS</text>
+    <text x="726" y="188" fill="#fbbf24" font-size="34" font-weight="700">74 / 65</text>
+    <text x="844" y="186" fill="#64748b" font-size="12">14 pets</text>
+  </g>
+
+  <!-- Bar Chart Panel -->
+  <rect x="52" y="232" width="548" height="180" rx="12" fill="#0f1a2e" stroke="#1e293b"/>
+  <text x="74" y="260" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">Indexed Entity Counts (verified from data/game_data.json)</text>
+  <g font-family="Consolas, monospace" font-size="12" fill="#cbd5e1">
+    <text x="74" y="288">Items</text>
+    <rect x="176" y="275" width="350" height="15" rx="4" fill="url(#accent)"/>
+    <text x="536" y="288" fill="#38bdf8">459</text>
+
+    <text x="74" y="313">Tech Cards</text>
+    <rect x="176" y="300" width="219" height="15" rx="4" fill="#38bdf8"/>
+    <text x="405" y="313" fill="#38bdf8">287</text>
+
+    <text x="74" y="338">Chief Gear</text>
+    <rect x="176" y="325" width="114" height="15" rx="4" fill="#818cf8"/>
+    <text x="300" y="338" fill="#a5b4fc">150</text>
+
+    <text x="74" y="363">Hero Mastery</text>
+    <rect x="176" y="350" width="64" height="15" rx="4" fill="#34d399"/>
+    <text x="250" y="363" fill="#6ee7b7">84</text>
+
+    <text x="74" y="388">Charms / Heroes</text>
+    <rect x="176" y="375" width="57" height="15" rx="4" fill="#fbbf24"/>
+    <text x="243" y="388" fill="#fcd34d">75 / 74</text>
+  </g>
+
+  <!-- Pipeline Panel -->
+  <rect x="618" y="232" width="290" height="180" rx="12" fill="#0f1a2e" stroke="#1e293b"/>
+  <text x="640" y="260" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">ETL Pipeline Flow</text>
+  <g font-family="Segoe UI, Arial, sans-serif" font-size="12">
+    <rect x="640" y="276" width="246" height="26" rx="6" fill="#172554"/>
+    <text x="654" y="294" fill="#bae6fd">1. src/scraper.py (MD5 cache)</text>
+
+    <rect x="640" y="310" width="246" height="26" rx="6" fill="#1e293b"/>
+    <text x="654" y="328" fill="#e2e8f0">2. src/excel_builder.py (17 sheets)</text>
+
+    <rect x="640" y="344" width="246" height="26" rx="6" fill="#064e3b"/>
+    <text x="654" y="362" fill="#a7f3d0">3. src/validator.py (14 checks)</text>
+
+    <rect x="640" y="378" width="246" height="26" rx="6" fill="#312e81"/>
+    <text x="654" y="396" fill="#c7d2fe">4. dashboard/index.html (Chart.js)</text>
+  </g>
+</svg>

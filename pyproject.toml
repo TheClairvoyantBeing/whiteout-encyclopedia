@@ -1,0 +1,24 @@
+[project]
+name = "whiteout-encyclopedia"
+version = "1.0.0"
+description = "Automated wiki ETL scraper, 17-sheet formula-driven Excel workbook builder, and interactive offline Chart.js dashboard for Whiteout Survival."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "openpyxl>=3.1.2",
+    "requests>=2.31.0",
+    "beautifulsoup4>=4.12.3",
+]
+
+[project.optional-dependencies]
+dev = [
+    "ruff>=0.11.0",
+]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E9", "F63", "F7", "F82"]

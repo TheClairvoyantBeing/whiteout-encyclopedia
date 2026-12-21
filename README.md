@@ -7,6 +7,8 @@
 
 A modular, production-ready data scraping engine, Excel workbook builder, and interactive Power BI style web dashboard for **[Whiteout Survival](https://www.whiteoutsurvival.wiki/)**.
 
+![Whiteout Survival Encyclopedia Analytics Preview](docs/dashboard-preview.svg)
+
 ---
 
 ## 🌟 Key Features
