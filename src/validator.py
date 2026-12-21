@@ -23,6 +23,16 @@ EXPECTED_SHEETS = [
     'Pets', 'Items Database', 'Events Guide'
 ]
 
+
+
+def _safe_print(msg: str) -> None:
+    """Print Unicode text safely even on non-UTF-8 Windows consoles."""
+    try:
+        print(msg)
+    except UnicodeEncodeError:
+        enc = getattr(__import__("sys").stdout, "encoding", None) or "ascii"
+        print(msg.encode(enc, errors="replace").decode(enc, errors="replace"))
+
 def validate_workbook(file_path: str = "Whiteout Survival.xlsx") -> bool:
     """
     Runs a 14-point verification suite on the Excel workbook.
@@ -33,7 +43,7 @@ def validate_workbook(file_path: str = "Whiteout Survival.xlsx") -> bool:
     Returns:
         True if all 14 checks pass without error, False otherwise.
     """
-    print(f"\n🔍 Running 14-Point Validation on '{file_path}'...")
+    _safe_print(f"\n🔍 Running 14-Point Validation on '{file_path}'...")
     wb = openpyxl.load_workbook(file_path, data_only=False)
     actual_sheets = wb.sheetnames
 
@@ -42,10 +52,10 @@ def validate_workbook(file_path: str = "Whiteout Survival.xlsx") -> bool:
     def record_check(name: str, success: bool, details: str = ""):
         if success:
             results['passed'] += 1
-            print(f"  ✅ [PASS] {name} {details}")
+            _safe_print(f"  ✅ [PASS] {name} {details}")
         else:
             results['failed'] += 1
-            print(f"  ❌ [FAIL] {name} {details}")
+            _safe_print(f"  ❌ [FAIL] {name} {details}")
         results['checks'].append({'name': name, 'success': success, 'details': details})
 
     # 1. Total Sheet Count Check
@@ -154,5 +164,5 @@ def validate_workbook(file_path: str = "Whiteout Survival.xlsx") -> bool:
                             broken_links += 1
     record_check("Internal Hyperlinks", broken_links == 0, f"({total_links} links, {broken_links} broken)")
 
-    print(f"\n📊 Validation Summary: {results['passed']}/14 Passed, {results['failed']} Failed.\n")
+    _safe_print(f"\n📊 Validation Summary: {results['passed']}/14 Passed, {results['failed']} Failed.\n")
     return results['failed'] == 0

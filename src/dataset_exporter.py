@@ -22,6 +22,16 @@ TECH_SHEET_NAMES = (
 _BUILDING_META_HEADERS = frozenset({'Level', 'Prerequisites', 'Build Time', 'Building Power'})
 
 
+
+
+def _safe_print(msg: str) -> None:
+    """Print Unicode text safely even on non-UTF-8 Windows consoles."""
+    try:
+        print(msg)
+    except UnicodeEncodeError:
+        enc = getattr(__import__("sys").stdout, "encoding", None) or "ascii"
+        print(msg.encode(enc, errors="replace").decode(enc, errors="replace"))
+
 def _as_number(val):
     return val if isinstance(val, (int, float)) else 0
 
@@ -318,7 +328,7 @@ def export_dashboard_datasets(excel_path: str = "Whiteout Survival.xlsx", output
     Returns:
         tuple (json_path, js_path)
     """
-    print(f"\n📦 Exporting Datasets for Web Dashboard from '{excel_path}'...")
+    _safe_print(f"\n📦 Exporting Datasets for Web Dashboard from '{excel_path}'...")
     wb = openpyxl.load_workbook(excel_path, data_only=True)
 
     base_dir = os.path.dirname(os.path.dirname(__file__)) if output_dir is None else output_dir

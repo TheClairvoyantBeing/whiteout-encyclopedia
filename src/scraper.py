@@ -31,6 +31,16 @@ logger = logging.getLogger(__name__)
 # Local cache directory path
 CACHE_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'data', 'cache')
 
+
+
+def _safe_print(msg: str) -> None:
+    """Print Unicode text safely even on non-UTF-8 Windows consoles."""
+    try:
+        print(msg)
+    except UnicodeEncodeError:
+        enc = getattr(__import__("sys").stdout, "encoding", None) or "ascii"
+        print(msg.encode(enc, errors="replace").decode(enc, errors="replace"))
+
 def get_cache_path(url: str) -> str:
     """Generates an MD5 hashed filename path for a given URL in the cache directory."""
     os.makedirs(CACHE_DIR, exist_ok=True)
@@ -582,7 +592,7 @@ def scrape_events(use_cache: bool = True) -> list[dict]:
 # =============================================================================
 def scrape_all(use_cache: bool = True) -> dict:
     """Executes full dynamic parallel extraction across all game systems."""
-    print("\n🌐 Starting Full Dynamic Whiteout Survival Wiki Extraction...")
+    _safe_print("\n🌐 Starting Full Dynamic Whiteout Survival Wiki Extraction...")
     res_structure, parsed_cards = scrape_research(use_cache=use_cache)
     buildings = scrape_buildings(use_cache=use_cache)
     gears = scrape_gears(use_cache=use_cache)
@@ -591,7 +601,7 @@ def scrape_all(use_cache: bool = True) -> dict:
     items = scrape_items(use_cache=use_cache)
     events = scrape_events(use_cache=use_cache)
 
-    print("✅ Dynamic Wiki Scraping Completed Successfully!\n")
+    _safe_print("✅ Dynamic Wiki Scraping Completed Successfully!\n")
     return {
         'research_structure': res_structure,
         'parsed_cards': parsed_cards,

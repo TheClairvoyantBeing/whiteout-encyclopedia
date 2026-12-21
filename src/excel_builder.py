@@ -40,6 +40,16 @@ _RESEARCH_RES_ORDER = ('Refined Fire Crystal', 'Refined Fire Shards', 'Steel', '
 _BUILDING_RES_ORDER = ('Meat', 'Wood', 'Coal', 'Iron', 'Steel', 'Fire Crystal', 'Refined Fire Crystal')
 
 
+
+
+def _safe_print(msg: str) -> None:
+    """Print Unicode text safely even on non-UTF-8 Windows consoles."""
+    try:
+        print(msg)
+    except UnicodeEncodeError:
+        enc = getattr(__import__("sys").stdout, "encoding", None) or "ascii"
+        print(msg.encode(enc, errors="replace").decode(enc, errors="replace"))
+
 def _style_banner(ws, end_col: int, title: str, row: int = 1):
     """Applies a merged banner row across columns 2..end_col."""
     ws.merge_cells(start_row=row, start_column=2, end_row=row, end_column=end_col)
@@ -725,7 +735,7 @@ def build_excel_workbook(data: dict, output_path: str = "Whiteout Survival.xlsx"
     Returns:
         output_path of the generated Excel workbook.
     """
-    print(f"\n📊 Building Excel Workbook: '{output_path}'...")
+    _safe_print(f"\n📊 Building Excel Workbook: '{output_path}'...")
     wb = openpyxl.Workbook()
     default_sheet = wb.active
 
@@ -743,5 +753,5 @@ def build_excel_workbook(data: dict, output_path: str = "Whiteout Survival.xlsx"
         wb.remove(default_sheet)
 
     wb.save(output_path)
-    print(f"🎉 Complete Workbook saved to '{output_path}' ({len(wb.sheetnames)} sheets).")
+    _safe_print(f"🎉 Complete Workbook saved to '{output_path}' ({len(wb.sheetnames)} sheets).")
     return output_path

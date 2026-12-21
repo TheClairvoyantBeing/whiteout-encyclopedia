@@ -39,6 +39,16 @@ from src.excel_builder import build_excel_workbook
 from src.validator import validate_workbook
 from src.dataset_exporter import export_dashboard_datasets
 
+
+
+def _safe_print(msg: str) -> None:
+    """Print Unicode text safely even on non-UTF-8 Windows consoles."""
+    try:
+        print(msg)
+    except UnicodeEncodeError:
+        enc = getattr(__import__("sys").stdout, "encoding", None) or "ascii"
+        print(msg.encode(enc, errors="replace").decode(enc, errors="replace"))
+
 def run_full_pipeline(output_file: str = "Whiteout Survival.xlsx", use_cache: bool = True):
     """
     Executes the complete end-to-end automation workflow with timing diagnostics.
@@ -52,9 +62,9 @@ def run_full_pipeline(output_file: str = "Whiteout Survival.xlsx", use_cache: bo
     total_start_time = time.time()
 
     print("=" * 80)
-    print("❄️  WHITEOUT SURVIVAL — MASTER ENCYCLOPEDIA & DASHBOARD GENERATOR")
+    _safe_print("❄️  WHITEOUT SURVIVAL — MASTER ENCYCLOPEDIA & DASHBOARD GENERATOR")
     print("=" * 80)
-    print("⏱️  Estimated Time: ~15-25s on first scrape (uncached), ~3-5s on cached run.")
+    _safe_print("⏱️  Estimated Time: ~15-25s on first scrape (uncached), ~3-5s on cached run.")
 
     # ---------------------------------------------------------
     # STEP 1: Scrape Wiki Data
@@ -63,7 +73,7 @@ def run_full_pipeline(output_file: str = "Whiteout Survival.xlsx", use_cache: bo
     print("\n[STEP 1/4] Web Scraping All Game Systems...")
     scraped_data = scrape_all(use_cache=use_cache)
     scrape_duration = time.time() - t0
-    print(f"⏱️  Scraping completed in: {scrape_duration:.2f} seconds.")
+    _safe_print(f"⏱️  Scraping completed in: {scrape_duration:.2f} seconds.")
 
     # ---------------------------------------------------------
     # STEP 2: Build Master Excel Workbook (17 Sheets)
@@ -72,7 +82,7 @@ def run_full_pipeline(output_file: str = "Whiteout Survival.xlsx", use_cache: bo
     print("\n[STEP 2/4] Generating Excel Workbook (17 Sheets with Dynamic Formulas)...")
     excel_path = build_excel_workbook(scraped_data, output_file)
     excel_duration = time.time() - t0
-    print(f"⏱️  Excel Generation completed in: {excel_duration:.2f} seconds.")
+    _safe_print(f"⏱️  Excel Generation completed in: {excel_duration:.2f} seconds.")
 
     # ---------------------------------------------------------
     # STEP 3: Run 14-Point Integrity Validation
@@ -81,10 +91,10 @@ def run_full_pipeline(output_file: str = "Whiteout Survival.xlsx", use_cache: bo
     print("\n[STEP 3/4] Validating Formulas, Cross-References & Integrity...")
     is_valid = validate_workbook(excel_path)
     val_duration = time.time() - t0
-    print(f"⏱️  Validation completed in: {val_duration:.2f} seconds.")
+    _safe_print(f"⏱️  Validation completed in: {val_duration:.2f} seconds.")
 
     if not is_valid:
-        print("⚠️ Warning: Validation detected some issues. Please review output above.")
+        _safe_print("⚠️ Warning: Validation detected some issues. Please review output above.")
 
     # ---------------------------------------------------------
     # STEP 4: Export Datasets for Web Dashboard
@@ -93,7 +103,7 @@ def run_full_pipeline(output_file: str = "Whiteout Survival.xlsx", use_cache: bo
     print("\n[STEP 4/4] Exporting Datasets for Interactive Web Dashboard...")
     export_dashboard_datasets(excel_path)
     export_duration = time.time() - t0
-    print(f"⏱️  Dataset Export completed in: {export_duration:.2f} seconds.")
+    _safe_print(f"⏱️  Dataset Export completed in: {export_duration:.2f} seconds.")
 
     total_duration = time.time() - total_start_time
 
@@ -101,12 +111,12 @@ def run_full_pipeline(output_file: str = "Whiteout Survival.xlsx", use_cache: bo
     # Final Completion Summary
     # ---------------------------------------------------------
     print("\n" + "=" * 80)
-    print(f"🎉 ALL STEPS COMPLETED IN {total_duration:.2f} SECONDS!")
-    print(f"  📁 Excel Encyclopedia : '{excel_path}'")
-    print(f"  🌐 Web Dashboard      : 'dashboard/index.html'")
-    print(f"  📦 JSON Data Store    : 'data/game_data.json'")
+    _safe_print(f"🎉 ALL STEPS COMPLETED IN {total_duration:.2f} SECONDS!")
+    _safe_print(f"  📁 Excel Encyclopedia : '{excel_path}'")
+    _safe_print(f"  🌐 Web Dashboard      : 'dashboard/index.html'")
+    _safe_print(f"  📦 JSON Data Store    : 'data/game_data.json'")
     print("=" * 80)
-    print("\n💡 TIP: Run 'python main.py --dashboard' to open the interactive UI in your browser.")
+    _safe_print("\n💡 TIP: Run 'python main.py --dashboard' to open the interactive UI in your browser.")
 
 def serve_dashboard(port: int = 8080):
     """Launches a local HTTP static server to view the Power BI style dashboard."""
@@ -119,26 +129,26 @@ def serve_dashboard(port: int = 8080):
     handler = http.server.SimpleHTTPRequestHandler
     with socketserver.TCPServer(("", port), handler) as httpd:
         url = f"http://localhost:{port}"
-        print(f"\n🚀 Power BI Dashboard running at: {url}")
+        _safe_print(f"\n🚀 Power BI Dashboard running at: {url}")
         print("Press Ctrl+C to stop the server.\n")
         webbrowser.open(url)
         try:
             httpd.serve_forever()
         except KeyboardInterrupt:
-            print("\n🛑 Server stopped.")
+            _safe_print("\n🛑 Server stopped.")
 
 def clear_cache():
     """Clears local HTML cache files to force a completely fresh scrape."""
     cache_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'cache')
     if os.path.exists(cache_dir):
         shutil.rmtree(cache_dir)
-        print(f"🧹 Cache cleared: '{cache_dir}'")
+        _safe_print(f"🧹 Cache cleared: '{cache_dir}'")
     else:
         print("Cache is already empty.")
 
 def clean_all_generated(excel_path="Whiteout Survival.xlsx"):
     """Deletes all generated spreadsheets, JSON stores, and caches to reset to clean state."""
-    print("🧹 Cleaning all generated files and caches...")
+    _safe_print("🧹 Cleaning all generated files and caches...")
     files_to_remove = [
         excel_path,
         os.path.join('data', 'game_data.json'),
@@ -160,7 +170,7 @@ def clean_all_generated(excel_path="Whiteout Survival.xlsx"):
             shutil.rmtree(d)
             print(f"  -> Removed directory: {d}")
 
-    print("✅ Repository reset to clean initial state.")
+    _safe_print("✅ Repository reset to clean initial state.")
 
 def main():
     parser = argparse.ArgumentParser(
