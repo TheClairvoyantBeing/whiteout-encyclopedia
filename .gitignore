@@ -35,3 +35,7 @@ coverage/
 htmlcov/
 .env.*
 reviews.md
+
+# Local audit & story diagnostics
+STORY_AND_DIAGNOSTIC_whiteout-encyclopedia.md
+improve_whiteout-encyclopedia.md

@@ -11,7 +11,7 @@ premium look and feel across both Excel and the Power BI web dashboard.
 ===============================================================================
 """
 
-from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
+from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 
 # =============================================================================
 # 1. Network Headers & Wiki Endpoints

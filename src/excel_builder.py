@@ -21,15 +21,33 @@ Worksheets Built:
 
 import openpyxl
 from openpyxl.utils import get_column_letter
+
 from .config import (
-    FONT_FAMILY, STYLE_BANNER_FONT, STYLE_BANNER_FILL, STYLE_SECTION_FONT,
-    STYLE_SECTION_FILL, STYLE_CARD_HEADER_FONT, STYLE_CARD_HEADER_FILL,
-    STYLE_TABLE_HEADER_FONT, STYLE_TABLE_HEADER_FILL, STYLE_TOTAL_FONT,
-    STYLE_TOTAL_FILL, STYLE_GRAND_TOTAL_FONT, STYLE_GRAND_TOTAL_FILL,
-    STYLE_REGULAR_FONT, STYLE_REGULAR_BOLD_FONT, STYLE_NAV_BTN_FONT,
-    STYLE_NAV_BTN_FILL, TABLE_BORDER, TOTAL_BORDER, ALIGN_CENTER,
-    ALIGN_RIGHT, ALIGN_LEFT, STANDARD_RESOURCES_ORDER,
+    ALIGN_CENTER,
+    ALIGN_LEFT,
+    ALIGN_RIGHT,
+    FONT_FAMILY,
+    STANDARD_RESOURCES_ORDER,
+    STYLE_BANNER_FILL,
+    STYLE_BANNER_FONT,
+    STYLE_CARD_HEADER_FILL,
+    STYLE_CARD_HEADER_FONT,
+    STYLE_GRAND_TOTAL_FILL,
+    STYLE_GRAND_TOTAL_FONT,
+    STYLE_NAV_BTN_FILL,
+    STYLE_NAV_BTN_FONT,
+    STYLE_REGULAR_BOLD_FONT,
+    STYLE_REGULAR_FONT,
+    STYLE_SECTION_FILL,
+    STYLE_SECTION_FONT,
+    STYLE_TABLE_HEADER_FILL,
+    STYLE_TABLE_HEADER_FONT,
+    STYLE_TOTAL_FILL,
+    STYLE_TOTAL_FONT,
+    TABLE_BORDER,
+    TOTAL_BORDER,
 )
+from .utils import safe_print
 
 TECH_SHEET_NAMES = (
     'Battle', 'Growth', 'Economy',
@@ -41,14 +59,6 @@ _BUILDING_RES_ORDER = ('Meat', 'Wood', 'Coal', 'Iron', 'Steel', 'Fire Crystal', 
 
 
 
-
-def _safe_print(msg: str) -> None:
-    """Print Unicode text safely even on non-UTF-8 Windows consoles."""
-    try:
-        print(msg)
-    except UnicodeEncodeError:
-        enc = getattr(__import__("sys").stdout, "encoding", None) or "ascii"
-        print(msg.encode(enc, errors="replace").decode(enc, errors="replace"))
 
 def _style_banner(ws, end_col: int, title: str, row: int = 1):
     """Applies a merged banner row across columns 2..end_col."""
@@ -212,9 +222,9 @@ def _build_tier_section(ws, cat_name: str, tier: dict, parsed_cards: dict, curre
     return {'tier_title': tier_title, 'cards': tier_card_refs}, next_row
 
 
-def _build_tech_sheets(wb, res_structure: dict, parsed_cards: dict) -> dict:
+def _build_tech_sheets(wb, res_structure: dict, parsed_cards: dict) -> dict[str, list[dict]]:
     """Builds the 9 technology research worksheets and returns tier cell references."""
-    sheet_tier_data = {}
+    sheet_tier_data: dict[str, list[dict]] = {}
     for cat_name in TECH_SHEET_NAMES:
         ws = wb.create_sheet(title=cat_name[:31])
         ws.views.sheetView[0].showGridLines = True
@@ -230,9 +240,43 @@ def _build_tech_sheets(wb, res_structure: dict, parsed_cards: dict) -> dict:
     return sheet_tier_data
 
 
+def _write_building_row(ws, row_num: int, r_item: dict, res_list: list) -> None:
+    """Write a single building upgrade level row."""
+    _write_styled_cell(ws, row_num, 2, r_item["level"], align=ALIGN_CENTER)
+    for res_i, rname in enumerate(res_list):
+        _write_styled_cell(ws, row_num, 3 + res_i, r_item["costs"].get(rname, 0), align=ALIGN_RIGHT, num_format="#,##0")
+    p_col = 3 + len(res_list)
+    _write_styled_cell(ws, row_num, p_col, r_item["prereq"])
+    _write_styled_cell(ws, row_num, p_col + 1, r_item["time"], align=ALIGN_CENTER)
+    _write_styled_cell(ws, row_num, p_col + 2, r_item["power"], align=ALIGN_RIGHT, num_format="#,##0")
+
+
+def _write_building_totals(ws, tot_r: int, data_s_row: int, res_count: int) -> None:
+    """Write the Total formula row for a building block."""
+    t_cell = ws.cell(tot_r, 2, value="Total")
+    t_cell.font = STYLE_TOTAL_FONT
+    t_cell.fill = STYLE_TOTAL_FILL
+    t_cell.alignment = ALIGN_CENTER
+    t_cell.border = TOTAL_BORDER
+
+    for res_i in range(res_count):
+        res_col = 3 + res_i
+        c_let = get_column_letter(res_col)
+        tot_val = ws.cell(tot_r, res_col, value=f"=SUM({c_let}{data_s_row}:{c_let}{tot_r - 1})")
+        tot_val.font = STYLE_TOTAL_FONT
+        tot_val.fill = STYLE_TOTAL_FILL
+        tot_val.alignment = ALIGN_RIGHT
+        tot_val.number_format = "#,##0"
+        tot_val.border = TOTAL_BORDER
+
+    for c in range(3 + res_count, 6 + res_count):
+        ws.cell(tot_r, c).fill = STYLE_TOTAL_FILL
+        ws.cell(tot_r, c).border = TOTAL_BORDER
+
+
 def _write_building_block(ws, bld: dict, current_row: int) -> int:
-    """Writes one building section and returns the next available row index."""
-    res_list = _order_resources(bld['resources'], _BUILDING_RES_ORDER)
+    """Write one building section and return the next available row index."""
+    res_list = _order_resources(bld["resources"], _BUILDING_RES_ORDER)
     num_cols = 1 + len(res_list) + 3
 
     ws.merge_cells(start_row=current_row, start_column=2, end_row=current_row, end_column=2 + num_cols - 1)
@@ -249,58 +293,11 @@ def _write_building_block(ws, bld: dict, current_row: int) -> int:
 
     current_row += 1
     data_s_row = current_row
-    for r_item in bld['rows']:
-        r_num = current_row
-        lvl_cell = ws.cell(r_num, 2, value=r_item['level'])
-        lvl_cell.font = STYLE_REGULAR_FONT
-        lvl_cell.alignment = ALIGN_CENTER
-        lvl_cell.border = TABLE_BORDER
-
-        for res_i, rname in enumerate(res_list):
-            v_cell = ws.cell(r_num, 3 + res_i, value=r_item['costs'].get(rname, 0))
-            v_cell.font = STYLE_REGULAR_FONT
-            v_cell.alignment = ALIGN_RIGHT
-            v_cell.border = TABLE_BORDER
-            v_cell.number_format = "#,##0"
-
-        p_col = 3 + len(res_list)
-        p_cell = ws.cell(r_num, p_col, value=r_item['prereq'])
-        p_cell.font = STYLE_REGULAR_FONT
-        p_cell.border = TABLE_BORDER
-
-        t_cell = ws.cell(r_num, p_col + 1, value=r_item['time'])
-        t_cell.font = STYLE_REGULAR_FONT
-        t_cell.border = TABLE_BORDER
-        t_cell.alignment = ALIGN_CENTER
-
-        pw_cell = ws.cell(r_num, p_col + 2, value=r_item['power'])
-        pw_cell.font = STYLE_REGULAR_FONT
-        pw_cell.border = TABLE_BORDER
-        pw_cell.number_format = "#,##0"
-        pw_cell.alignment = ALIGN_RIGHT
+    for r_item in bld["rows"]:
+        _write_building_row(ws, current_row, r_item, res_list)
         current_row += 1
 
-    tot_r = current_row
-    t_cell = ws.cell(tot_r, 2, value="Total")
-    t_cell.font = STYLE_TOTAL_FONT
-    t_cell.fill = STYLE_TOTAL_FILL
-    t_cell.alignment = ALIGN_CENTER
-    t_cell.border = TOTAL_BORDER
-
-    for res_i in range(len(res_list)):
-        res_col = 3 + res_i
-        c_let = get_column_letter(res_col)
-        tot_val = ws.cell(tot_r, res_col, value=f"=SUM({c_let}{data_s_row}:{c_let}{tot_r-1})")
-        tot_val.font = STYLE_TOTAL_FONT
-        tot_val.fill = STYLE_TOTAL_FILL
-        tot_val.alignment = ALIGN_RIGHT
-        tot_val.number_format = "#,##0"
-        tot_val.border = TOTAL_BORDER
-
-    for c in range(3 + len(res_list), 3 + len(res_list) + 3):
-        ws.cell(tot_r, c).fill = STYLE_TOTAL_FILL
-        ws.cell(tot_r, c).border = TOTAL_BORDER
-
+    _write_building_totals(ws, current_row, data_s_row, len(res_list))
     return current_row + 3
 
 
@@ -503,10 +500,11 @@ def _build_events_sheet(wb, events_data: list[dict]):
     _autofit_sheet(ev_ws, min_width=16, col_a_width=4)
 
 
-def _write_home_kpis(home_ws, data: dict, sheet_tier_data: dict):
-    """Writes navigation jump bar and KPI summary cards onto the Home sheet."""
+def _write_home_nav_bar(home_ws) -> None:
+    """Write the Quick Jump navigation button bar on row 5 of the Home sheet."""
     home_ws.row_dimensions[5].height = 24
-    home_ws.cell(5, 2, value="📍 Quick Jump:").font = openpyxl.styles.Font(name=FONT_FAMILY, size=10, bold=True, color="102A43")
+    nav_label_font = openpyxl.styles.Font(name=FONT_FAMILY, size=10, bold=True, color="102A43")
+    home_ws.cell(5, 2, value="📍 Quick Jump:").font = nav_label_font
 
     all_sheet_tabs = [
         ("Buildings", "🏰 Buildings"),
@@ -524,15 +522,19 @@ def _write_home_kpis(home_ws, data: dict, sheet_tier_data: dict):
     ]
     for idx_btn, (target_tab, btn_title) in enumerate(all_sheet_tabs):
         c_pos = 3 + idx_btn
-        if c_pos <= 14:
-            btn = home_ws.cell(5, c_pos, value=btn_title)
-            btn.font = STYLE_NAV_BTN_FONT
-            btn.fill = STYLE_NAV_BTN_FILL
-            btn.alignment = ALIGN_CENTER
-            btn.border = TABLE_BORDER
-            btn.hyperlink = f"#'{target_tab}'!A1"
+        if c_pos > 14:
+            continue
+        btn = home_ws.cell(5, c_pos, value=btn_title)
+        btn.font = STYLE_NAV_BTN_FONT
+        btn.fill = STYLE_NAV_BTN_FILL
+        btn.alignment = ALIGN_CENTER
+        btn.border = TABLE_BORDER
+        btn.hyperlink = f"#'{target_tab}'!A1"
 
-    total_cards = sum(sum(len(t['cards']) for t in tiers) for tiers in sheet_tier_data.values())
+
+def _write_home_kpi_cards(home_ws, data: dict, sheet_tier_data: dict) -> None:
+    """Write the 6 executive KPI summary tiles on rows 7–8 of the Home sheet."""
+    total_cards = sum(sum(len(t["cards"]) for t in tiers) for tiers in sheet_tier_data.values())
     kpis = [
         ("TECH TREES", f"{len(TECH_SHEET_NAMES)} Trees"),
         ("RESEARCH CARDS", f"{total_cards} Cards"),
@@ -545,25 +547,26 @@ def _write_home_kpis(home_ws, data: dict, sheet_tier_data: dict):
     title_font = openpyxl.styles.Font(name=FONT_FAMILY, size=9, bold=True, color="486581")
     val_font = openpyxl.styles.Font(name=FONT_FAMILY, size=13, bold=True, color="102A43")
 
-    for (k_title, k_val), c_start in zip(kpis, (2, 4, 6, 8, 10, 12)):
+    for (k_title, k_val), c_start in zip(kpis, (2, 4, 6, 8, 10, 12), strict=False):
         c_end = c_start + 1
         home_ws.merge_cells(start_row=7, start_column=c_start, end_row=7, end_column=c_end)
         home_ws.merge_cells(start_row=8, start_column=c_start, end_row=8, end_column=c_end)
-
         t_cell = home_ws.cell(7, c_start, value=k_title)
         t_cell.font = title_font
-        t_cell.fill = kpi_fill
         t_cell.alignment = ALIGN_CENTER
-
         v_cell = home_ws.cell(8, c_start, value=k_val)
         v_cell.font = val_font
-        v_cell.fill = kpi_fill
         v_cell.alignment = ALIGN_CENTER
-
         for r_k in range(7, 9):
             for c_k in range(c_start, c_end + 1):
                 home_ws.cell(r_k, c_k).fill = kpi_fill
                 home_ws.cell(r_k, c_k).border = TABLE_BORDER
+
+
+def _write_home_kpis(home_ws, data: dict, sheet_tier_data: dict) -> None:
+    """Write navigation jump bar and KPI summary cards onto the Home sheet."""
+    _write_home_nav_bar(home_ws)
+    _write_home_kpi_cards(home_ws, data, sheet_tier_data)
 
 
 def _write_home_section_banner(home_ws, row: int, text: str):
@@ -641,11 +644,26 @@ def _write_home_progression_summary(home_ws, start_row: int) -> int:
     _style_header_row(home_ws, g_hdr_row, gear_summary_headers)
 
     prog_rows = [
-        ("Chief Gear Upgrades", "6 Slots (Tier 1 → Solar)", "Hardened Alloy", "Polishing Cloth", "Design Plans", "225+ Levels", "Chief Gear & Charms"),
-        ("Chief Charms Upgrades", "6 Charms (Lv 1 → 11+)", "Chief Charm Guides", "Chief Charm Designs", "Charm Secrets", "60+ Levels", "Chief Gear & Charms"),
-        ("Hero Gear Mastery", "Infantry / Lancer / Marksman", "Essence Stones", "Gear EXP", "Mastery Shards", "100+ Levels", "Hero Gear"),
-        ("Pets & Beast Taming", "14 Tamed Beasts", "Pet Food", "Advancement Stones", "Beast Seals", "100 Levels Each", "Pets"),
-        ("Buildings Construction", "35+ City Buildings", "Meat / Wood / Coal / Iron", "Steel", "Fire Crystals", "Lv 1 → FC 10", "Buildings"),
+        (
+            "Chief Gear Upgrades", "6 Slots (Tier 1 → Solar)", "Hardened Alloy",
+            "Polishing Cloth", "Design Plans", "225+ Levels", "Chief Gear & Charms",
+        ),
+        (
+            "Chief Charms Upgrades", "6 Charms (Lv 1 → 11+)", "Chief Charm Guides",
+            "Chief Charm Designs", "Charm Secrets", "60+ Levels", "Chief Gear & Charms",
+        ),
+        (
+            "Hero Gear Mastery", "Infantry / Lancer / Marksman", "Essence Stones",
+            "Gear EXP", "Mastery Shards", "100+ Levels", "Hero Gear",
+        ),
+        (
+            "Pets & Beast Taming", "14 Tamed Beasts", "Pet Food",
+            "Advancement Stones", "Beast Seals", "100 Levels Each", "Pets",
+        ),
+        (
+            "Buildings Construction", "25 City Buildings", "Meat / Wood / Coal / Iron",
+            "Steel", "Fire Crystals", "Lv 1 → FC 10", "Buildings",
+        ),
     ]
     curr_g_row = g_hdr_row + 1
     for p_name, p_scope, p_m1, p_m2, p_m3, p_up, p_link in prog_rows:
@@ -655,14 +673,40 @@ def _write_home_progression_summary(home_ws, start_row: int) -> int:
         _write_styled_cell(home_ws, curr_g_row, 5, p_m2)
         _write_styled_cell(home_ws, curr_g_row, 6, p_m3)
         _write_styled_cell(home_ws, curr_g_row, 7, p_up, align=ALIGN_CENTER)
-        l_c = _write_styled_cell(home_ws, curr_g_row, 8, f"Open {p_link} →", align=ALIGN_CENTER, font=STYLE_NAV_BTN_FONT)
+        l_c = _write_styled_cell(
+            home_ws, curr_g_row, 8, f"Open {p_link} →", align=ALIGN_CENTER, font=STYLE_NAV_BTN_FONT
+        )
         l_c.hyperlink = f"#'{p_link}'!A1"
         curr_g_row += 1
     return curr_g_row
 
 
-def _write_home_tier_planner(home_ws, start_row: int, sheet_tier_data: dict):
-    """Writes Section 3 tier-by-tier progression planner table."""
+def _write_tier_planner_row(home_ws, row_num: int, sname: str, tier: dict, stripe_fill, striped: bool) -> None:
+    """Write a single row in the Section 3 tier-by-tier planner table."""
+    t_title = tier["tier_title"]
+    t_cards = tier["cards"]
+    _write_styled_cell(home_ws, row_num, 2, sname)
+    _write_styled_cell(home_ws, row_num, 3, t_title, align=ALIGN_CENTER, font=STYLE_REGULAR_BOLD_FONT)
+    _write_styled_cell(home_ws, row_num, 4, len(t_cards), align=ALIGN_CENTER)
+
+    for res_i, res_name in enumerate(STANDARD_RESOURCES_ORDER):
+        c_refs = [c["res_cells"][res_name] for c in t_cards if res_name in c["res_cells"]]
+        val = f"=SUM({','.join(c_refs)})" if c_refs else 0
+        _write_styled_cell(home_ws, row_num, 5 + res_i, val, align=ALIGN_RIGHT, num_format="#,##0")
+
+    j_cell = _write_styled_cell(
+        home_ws, row_num, 12, f"{sname} ({t_title}) →", align=ALIGN_CENTER, font=STYLE_NAV_BTN_FONT
+    )
+    j_cell.hyperlink = f"#'{sname}'!A1"
+    if not striped:
+        return
+    for c_k in range(2, 13):
+        if home_ws.cell(row_num, c_k).fill.fill_type is None:
+            home_ws.cell(row_num, c_k).fill = stripe_fill
+
+
+def _write_home_tier_planner(home_ws, start_row: int, sheet_tier_data: dict) -> None:
+    """Write Section 3 tier-by-tier progression planner table."""
     _write_home_section_banner(home_ws, start_row, "3. TIER-BY-TIER PROGRESSION & TARGET PLANNER (ALL 59 TIERS)")
     tier_hdr_row = start_row + 1
     tier_headers = [
@@ -675,25 +719,7 @@ def _write_home_tier_planner(home_ws, start_row: int, sheet_tier_data: dict):
     c_t_row = tier_hdr_row + 1
     for sname in TECH_SHEET_NAMES:
         for t_idx, tier in enumerate(sheet_tier_data.get(sname, []), 1):
-            t_title = tier['tier_title']
-            t_cards = tier['cards']
-
-            _write_styled_cell(home_ws, c_t_row, 2, sname)
-            _write_styled_cell(home_ws, c_t_row, 3, t_title, align=ALIGN_CENTER, font=STYLE_REGULAR_BOLD_FONT)
-            _write_styled_cell(home_ws, c_t_row, 4, len(t_cards), align=ALIGN_CENTER)
-
-            for res_i, res_name in enumerate(STANDARD_RESOURCES_ORDER):
-                c_refs = [c['res_cells'][res_name] for c in t_cards if res_name in c['res_cells']]
-                val = f"=SUM({','.join(c_refs)})" if c_refs else 0
-                _write_styled_cell(home_ws, c_t_row, 5 + res_i, val, align=ALIGN_RIGHT, num_format="#,##0")
-
-            j_cell = _write_styled_cell(home_ws, c_t_row, 12, f"{sname} ({t_title}) →", align=ALIGN_CENTER, font=STYLE_NAV_BTN_FONT)
-            j_cell.hyperlink = f"#'{sname}'!A1"
-
-            if t_idx % 2 == 0:
-                for c_k in range(2, 13):
-                    if home_ws.cell(c_t_row, c_k).fill.fill_type is None:
-                        home_ws.cell(c_t_row, c_k).fill = stripe_fill
+            _write_tier_planner_row(home_ws, c_t_row, sname, tier, stripe_fill, t_idx % 2 == 0)
             c_t_row += 1
 
 
@@ -707,7 +733,10 @@ def _build_home_sheet(wb, data: dict, sheet_tier_data: dict):
 
     home_ws.merge_cells("B3:N3")
     sub_c = home_ws["B3"]
-    sub_c.value = "Comprehensive Resource Planner & Cross-System Overview (Research, Buildings, Chief Gear, Hero Gear, Heroes, Pets, Items, Events)"
+    sub_c.value = (
+        "Comprehensive Resource Planner & Cross-System Overview "
+        "(Research, Buildings, Chief Gear, Hero Gear, Heroes, Pets, Items, Events)"
+    )
     sub_c.font = openpyxl.styles.Font(name=FONT_FAMILY, size=10, italic=True, color="627D98")
     sub_c.alignment = ALIGN_CENTER
 
@@ -735,7 +764,7 @@ def build_excel_workbook(data: dict, output_path: str = "Whiteout Survival.xlsx"
     Returns:
         output_path of the generated Excel workbook.
     """
-    _safe_print(f"\n📊 Building Excel Workbook: '{output_path}'...")
+    safe_print(f"\n📊 Building Excel Workbook: '{output_path}'...")
     wb = openpyxl.Workbook()
     default_sheet = wb.active
 
@@ -753,5 +782,5 @@ def build_excel_workbook(data: dict, output_path: str = "Whiteout Survival.xlsx"
         wb.remove(default_sheet)
 
     wb.save(output_path)
-    _safe_print(f"🎉 Complete Workbook saved to '{output_path}' ({len(wb.sheetnames)} sheets).")
+    safe_print(f"🎉 Complete Workbook saved to '{output_path}' ({len(wb.sheetnames)} sheets).")
     return output_path
