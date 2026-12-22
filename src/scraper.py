@@ -228,7 +228,10 @@ def _discover_section_links(
     """Collect unique (label, href) links belonging to a wiki section path."""
     links: list[tuple[str, str]] = []
     for anchor in soup.find_all("a", href=True):
-        href = anchor["href"]
+        raw_href = anchor.get("href")
+        if not isinstance(raw_href, str):
+            continue
+        href = raw_href
         if path_segment not in href or href == section_url or href.endswith(path_segment):
             continue
         label = anchor.get_text(strip=True)
